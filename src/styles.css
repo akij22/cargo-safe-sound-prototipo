@@ -674,3 +674,19 @@ body:has(.chat-drv) .toast-region{right:424px}
 .dock-home:focus-visible,.dock-btn:focus-visible{outline:3px solid #F2A33A;outline-offset:2px}
 .dock-home[aria-current="page"]{background:#F5F8FA;color:#0B2545;box-shadow:0 0 0 3px #F2A33A}
 @media (max-width:820px){.dock-home{width:48px;height:48px}}
+
+/* Dock conducente: Home sempre intera in fondo, la lista centrale cede spazio (scorre) invece di spingerla fuori */
+.dock{gap:10px;padding:14px 0}
+.dock nav{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:none;justify-content:center}
+.dock nav::-webkit-scrollbar{display:none}
+.dock-home{margin-top:auto}
+@media (min-width:821px) and (max-height:900px){
+  .dock-btn,.dock-home{height:56px}
+  .dock-btn .ic{width:24px;height:24px}
+  .dock-list{gap:6px}
+  .dock-l{font-size:13px}
+}
+@media (min-width:821px) and (max-height:700px){
+  .dock-l{display:none}
+  .dock-btn,.dock-home{height:48px}
+}
