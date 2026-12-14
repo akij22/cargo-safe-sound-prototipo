@@ -22,8 +22,9 @@ function Speak({ id, text }) {
 /* lunghezza in km del percorso di un viaggio (somma dei tratti, traghetto compreso) */
 const routeKm = (id: string) => (NAV_PATHS[id] || []).reduce((km, p, i, a) => i ? km + 111.2 * Math.hypot(p[0] - a[i - 1][0], (p[1] - a[i - 1][1]) * Math.cos(p[0] * Math.PI / 180)) : 0, 0);
 
-const OR_KEY = (import.meta as any).env?.VITE_OPENROUTER_API_KEY as string | undefined;
-const OR_MODEL = ((import.meta as any).env?.VITE_OPENROUTER_MODEL as string | undefined) || 'meta/muse-ember-1.1:free';
+const ENV = ((import.meta as any).env || {}) as Record<string, string | undefined>;
+const OR_KEY = (ENV.VITE_OPENROUTER_API_KEY || ENV.OPENROUTER_API_KEY || ENV.VITE_OPENROUTER_KEY || ENV.OPENROUTER_KEY || '').trim() || undefined;
+const OR_MODEL = (ENV.VITE_OPENROUTER_MODEL || ENV.OPENROUTER_MODEL || ENV.VITE_OPENROUTER_MODEL_NAME || ENV.OPENROUTER_MODEL_NAME || '').trim() || 'meta/muse-ember-1.1:free';
 const Assistant = ({ onClose, onOperator, context, intro, driver = false }: { onClose: () => void; onOperator: () => void; context: string; intro: string; driver?: boolean }) => {
   const [msgs, setMsgs] = React.useState<{ me: boolean; text: string }[]>([{ me: false, text: intro }]);
   const [q, setQ] = React.useState('');
