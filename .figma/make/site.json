@@ -1,5 +1,5 @@
 {
-  "description": "The web app’s purpose and audience aren’t specified; the request only describes initial project setup and deployment verification.",
+  "description": "Consente ai conducenti di gestire il proprio profilo e accedere facilmente alle funzioni dell’app dalla barra laterale.",
   "robots": {
     "index": false
   },
