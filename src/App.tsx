@@ -2,6 +2,7 @@
 /* Cargo Safe&Sound — prototipo interattivo (versione React).
    Convertito dal prototipo Claude Design: stessa logica, stessi dati dimostrativi. */
 import React from 'react';
+import Markdown from 'react-markdown';
 import './styles.css';
 import { BLOB } from './assets';
 import FleetMap from './FleetMap';
@@ -47,7 +48,7 @@ const Assistant = ({ onClose, onOperator, context, intro, driver = false }: { on
     }
     setBusy(true);
     try {
-      const sys = 'Sei l\'assistente di Cargo Safe&Sound, piattaforma predittiva per la centrale operativa di un\'azienda di autotrasporto (carichi pericolosi, sensibili alla temperatura e fragili). Rispondi in italiano, dando del tu, in modo breve e preciso. Prima il dato misurato, poi la previsione dichiarata come tale, poi l\'azione consigliata. Spieghi gli alert, non decidi: la decisione resta alla centrale operativa. Usa i termini alert, viaggio, conducente, committente. Usa solo i dati seguenti e, se un dato manca, dillo senza inventare.' + (driver ? ' Stai parlando con il conducente, che legge sullo schermo di bordo: rispondi in una o due frasi, senza elenchi, e per qualsiasi decisione invitalo a seguire le istruzioni della centrale o a chiamarla.' : '') + '\n\n' + context;
+      const sys = 'Sei l\'assistente di Cargo Safe&Sound, piattaforma predittiva per la centrale operativa di un\'azienda di autotrasporto (carichi pericolosi, sensibili alla temperatura e fragili). Rispondi in italiano, dando del tu, in modo breve e preciso. Prima il dato misurato, poi la previsione dichiarata come tale, poi l\'azione consigliata. Spieghi gli alert, non decidi: la decisione resta alla centrale operativa. Usa i termini alert, viaggio, conducente, committente. Usa solo i dati seguenti e, se un dato manca, dillo senza inventare. Usa Markdown per evidenziare in **grassetto** i dati chiave e in *corsivo* le previsioni. Separa i paragrafi con una riga vuota.' + (driver ? ' Stai parlando con il conducente, che legge sullo schermo di bordo: rispondi in una o due frasi, senza elenchi, e per qualsiasi decisione invitalo a seguire le istruzioni della centrale o a chiamarla.' : '') + '\n\n' + context;
       const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + OR_KEY, 'Content-Type': 'application/json', 'X-Title': 'Cargo Safe&Sound' },
@@ -69,7 +70,13 @@ const Assistant = ({ onClose, onOperator, context, intro, driver = false }: { on
         <button type="button" className="icon-btn" onClick={onClose} aria-label="Chiudi assistente" autoFocus><svg className="ic ic-b" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.4" d="M18 6 6 18M6 6l12 12"></path></svg></button></header>
       <div className="chat-b" role="log" aria-live="polite">
         <p className="xs muted">Spiega gli alert e i viaggi che puoi vedere. Dati dimostrativi. La decisione resta alla centrale operativa.</p>
-        {msgs.map((m, i) => (<div key={i} className={'chat-m ' + (m.me ? 'me' : 'bot')}><p style={{ whiteSpace: 'pre-line' }}>{m.text}</p></div>))}
+        {msgs.map((m, i) => (
+          <div key={i} className={'chat-m ' + (m.me ? 'me' : 'bot')}>
+            {m.me ? <p>{m.text}</p> : (
+              <Markdown skipHtml disallowedElements={['img', 'a']} unwrapDisallowed>{m.text}</Markdown>
+            )}
+          </div>
+        ))}
         {busy ? <div className="chat-m bot"><p className="muted">Sto elaborando la risposta…</p></div> : null}
         <div ref={endRef}></div>
       </div>
@@ -1305,7 +1312,7 @@ export default class App extends React.Component<any, any> {
     v.chatOpen = !!s.chatOpen && !v.isLogin && P.alerts;
     if (v.chatOpen) {
       const DD = this.D();
-      v.chatIntro = asA ? 'Alert ' + asA.id + ' · ' + asA.type + ' · viaggio ' + asA.ship + '\n\nCosa sta succedendo: ' + asX[0] + '\n\nPerché: ' + asX[1] + (isDriver ? '\n\nCosa fare: segui le istruzioni della centrale sullo schermo di bordo e, se serve, chiamala. Leggi solo a mezzo fermo.' : '\n\nCosa puoi fare: ' + asX[2]) : 'Nessun alert aperto da spiegare: i viaggi procedono senza anomalie.';
+      v.chatIntro = asA ? '**Alert ' + asA.id + '** · ' + asA.type + ' · viaggio ' + asA.ship + '\n\n**Cosa sta succedendo:** ' + asX[0] + '\n\n**Perché:** ' + asX[1] + (isDriver ? '\n\n**Cosa fare:** segui le istruzioni della centrale sullo schermo di bordo e, se serve, chiamala. Leggi solo a mezzo fermo.' : '\n\n**Cosa puoi fare:** ' + asX[2]) : 'Nessun alert aperto da spiegare: i viaggi procedono senza anomalie.';
       v.chatContext = 'Viaggi:\n' + DD.S.filter((x) => P.ops || visIds.indexOf(x.id) >= 0).map((x) => x.id + ': ' + x.origin + ' → ' + x.dest + ', committente ' + x.customer + ', merce ' + x.goods + ', stato ' + x.status + ', rischio ' + x.risk + ', consegna pianificata ' + x.planned + ', ETA ' + x.eta + ', veicolo ' + x.vehicle + ', conducente ' + x.driver + (x.position ? ', posizione ' + x.position : '')).join('\n') + '\n\nAlert:\n' + DD.A.filter((a) => P.ops || visIds.indexOf(a.ship) >= 0).map((a) => a.id + ' [' + a.sev + ', ' + a.kind + ', stato ' + ((s.alerts[a.id] || {}).status || 'n/d') + '] ' + a.type + ' su ' + a.ship + ' alle ' + a.at + ': ' + a.text + ' ' + (a.facts || []).map((f) => f[0] + ': ' + f[1]).join('; ')).join('\n');
     }
 

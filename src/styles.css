@@ -439,6 +439,14 @@ h1:focus{outline:none}
 .chat-m{border:1px solid #D3DDE4;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .chat-m.me{margin-left:32px;background:#DCE6EC;border-color:#DCE6EC}
 .chat-m.bot{margin-right:32px;background:#fff}
+.chat-m{overflow-wrap:anywhere}
+.chat-m p{white-space:pre-line}
+.chat-m.bot :is(h1,h2,h3,h4,h5,h6){margin:0;font-size:1.08em;line-height:1.3}
+.chat-m.bot :is(ul,ol){margin:0;padding-left:1.4em}
+.chat-m.bot li+li{margin-top:4px}
+.chat-m.bot blockquote{margin:0;padding-left:10px;border-left:3px solid currentColor}
+.chat-m.bot pre{margin:0;white-space:pre-wrap}
+.chat-m.bot code{font-size:.92em;background:rgba(128,128,128,.15);border-radius:4px;padding:1px 3px}
 .chat-f{padding:16px;border-top:1px solid #D3DDE4;display:flex;flex-direction:column;gap:12px}
 .chat-fab{position:fixed;right:24px;bottom:24px;z-index:35;width:56px;height:56px;border-radius:50%;border:0;background:#117A8B;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(11,37,69,.12)}
 .chat-fab:hover{background:#0E4F68}
